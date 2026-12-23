@@ -100,7 +100,7 @@ export class PostgresRepository implements Repository {
 
   async init(): Promise<void> {
     const pool = getPool();
-    const schemaPath = path.join(process.cwd(), "schema.sql");
+    const schemaPath = path.join(process.cwd(), "src/db/schema.sql");
     const schemaSql = await fs.readFile(schemaPath, "utf-8");
     await pool.query(schemaSql);
 
