@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  body {
+    background-color: #fafaf8;
+    color: #171615;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-ink text-canvas px-6 py-3 text-xs font-medium uppercase tracking-editorial transition-all duration-200 hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 border border-ink text-ink px-6 py-3 text-xs font-medium uppercase tracking-editorial transition-all duration-200 hover:bg-ink hover:text-canvas disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 text-xs font-medium uppercase tracking-editorial text-ink border-b border-ink pb-0.5 transition-colors hover:text-accent hover:border-accent;
+  }
+
+  .input-editorial {
+    @apply w-full bg-transparent border border-border px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-ink transition-colors;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-editorial text-muted;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #fafaf8;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6d2ca;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b5b0a6;
+}
