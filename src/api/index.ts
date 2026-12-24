@@ -12,6 +12,22 @@ import { typeDefs } from "../graphql/typeDefs.js";
 
 const app = express();
 let readyPromise: Promise<void> | null = null;
+const clientOrigin = process.env.CLIENT_URL?.replace(/\/$/, "");
+const allowedOrigins = [
+  clientOrigin,
+  "https://ecommerce-app-gamma-murex.vercel.app",
+  "http://localhost:4200",
+].filter(Boolean) as string[];
+
+const corsOptions: cors.CorsOptions = {
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 async function ensureReady() {
   if (!readyPromise) {
@@ -63,6 +79,14 @@ export default async function handler(
   req: express.Request,
   res: express.Response,
 ) {
-  await ensureReady();
-  return app(req, res);
+  try {
+    await ensureReady();
+    return app(req, res);
+  } catch (error) {
+    console.error("Server startup error:", error);
+    return res.status(500).json({
+      error: "Server failed to initialize",
+      details: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
