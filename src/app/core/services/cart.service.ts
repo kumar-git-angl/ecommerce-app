@@ -1,12 +1,17 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
-import { Apollo } from 'apollo-angular';
-import { firstValueFrom } from 'rxjs';
-import { ADD_TO_CART, GET_CART, REMOVE_CART_ITEM, UPDATE_CART_ITEM } from '../graphql/operations';
-import type { Cart } from '../models/store.models';
+import { Injectable, inject, signal, computed } from "@angular/core";
+import { Apollo } from "apollo-angular";
+import { firstValueFrom } from "rxjs";
+import {
+  ADD_TO_CART,
+  GET_CART,
+  REMOVE_CART_ITEM,
+  UPDATE_CART_ITEM,
+} from "../graphql/operations";
+import type { Cart } from "../models/store.models";
 
-const SESSION_KEY = 'solis_cart_session';
+const SESSION_KEY = "Ecommerce Ang_cart_session";
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: "root" })
 export class CartService {
   private readonly apollo = inject(Apollo);
 
@@ -39,12 +44,15 @@ export class CartService {
     try {
       let id = localStorage.getItem(SESSION_KEY);
       if (!id) {
-        id = 'sess_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        id =
+          "sess_" +
+          Math.random().toString(36).slice(2) +
+          Date.now().toString(36);
         localStorage.setItem(SESSION_KEY, id);
       }
       return id;
     } catch {
-      return 'sess_fallback';
+      return "sess_fallback";
     }
   }
 
@@ -68,18 +76,23 @@ export class CartService {
         this.apollo.query<{ cart: Cart }>({
           query: GET_CART,
           variables: { sessionId: this.sessionId() },
-          fetchPolicy: 'network-only',
-        })
+          fetchPolicy: "network-only",
+        }),
       );
       if (res.data.cart) {
         this.cart.set(res.data.cart);
       }
     } catch (err) {
-      console.error('Failed to load cart:', err);
+      console.error("Failed to load cart:", err);
     }
   }
 
-  async addItem(productId: string, quantity = 1, variantName?: string | null, open = true): Promise<void> {
+  async addItem(
+    productId: string,
+    quantity = 1,
+    variantName?: string | null,
+    open = true,
+  ): Promise<void> {
     this.loading.set(true);
     try {
       const res = await firstValueFrom(
@@ -91,14 +104,14 @@ export class CartService {
             quantity,
             variantName: variantName ?? null,
           },
-        })
+        }),
       );
       if (res.data?.addToCart) {
         this.cart.set(res.data.addToCart);
         if (open) {
           this.isDrawerOpen.set(true);
         } else {
-          this.showToast('Added to bag');
+          this.showToast("Added to bag");
         }
       }
     } finally {
@@ -113,7 +126,7 @@ export class CartService {
         this.apollo.mutate<{ updateCartItem: Cart }>({
           mutation: UPDATE_CART_ITEM,
           variables: { sessionId: this.sessionId(), itemId, quantity },
-        })
+        }),
       );
       if (res.data?.updateCartItem) {
         this.cart.set(res.data.updateCartItem);
@@ -130,7 +143,7 @@ export class CartService {
         this.apollo.mutate<{ removeCartItem: Cart }>({
           mutation: REMOVE_CART_ITEM,
           variables: { sessionId: this.sessionId(), itemId },
-        })
+        }),
       );
       if (res.data?.removeCartItem) {
         this.cart.set(res.data.removeCartItem);
