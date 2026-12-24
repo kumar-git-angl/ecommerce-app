@@ -1,3 +1,3 @@
 export const environment = {
-  graphqlUri: "https://YOUR-API-PROJECT.vercel.app/graphql",
+  graphqlUri: "https://ecommerce-app-gamma-murex.vercel.app/graphql",
 };
