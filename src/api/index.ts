@@ -30,6 +30,16 @@ async function ensureReady() {
       ].filter(Boolean) as string[];
 
       app.use(cors({ origin: allowedOrigins, credentials: true }));
+      app.get("/", (_req, res) => {
+        res.json({
+          status: "ok",
+          message: "GraphQL API is running",
+          endpoints: {
+            health: "/health",
+            graphql: "/graphql",
+          },
+        });
+      });
       app.get("/health", (_req, res) => {
         res.json({ status: "ok", databaseMode: repo.mode });
       });
