@@ -7,6 +7,7 @@
 /out-tsc
 /.angular/cache
 /bazel-out
+.vitest/
 
 # Environment & local secrets
 .env

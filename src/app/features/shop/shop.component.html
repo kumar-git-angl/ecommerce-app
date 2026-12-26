@@ -1,0 +1,135 @@
+<div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+  <!-- Page Heading -->
+  <header
+    class="border-b border-border pb-10 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6"
+  >
+    <div>
+      <nav
+        class="text-[11px] uppercase tracking-editorial text-muted mb-3 flex items-center gap-2"
+      >
+        <a routerLink="/" class="hover:text-ink">Home</a>
+        <span>/</span>
+        <span class="text-ink">{{ activeCategoryLabel() }}</span>
+      </nav>
+      <h1 class="font-serif text-5xl sm:text-6xl text-ink leading-none">
+        {{ activeCategoryLabel() }}
+      </h1>
+      @if (activeCategoryDescription()) {
+        <p class="text-sm text-muted mt-3 max-w-lg">
+          {{ activeCategoryDescription() }}
+        </p>
+      }
+    </div>
+    <p class="text-xs uppercase tracking-editorial text-muted tabular-nums">
+      {{ total() }} {{ total() === 1 ? "object" : "objects" }}
+    </p>
+  </header>
+
+  <!-- Filter & Sort Bar -->
+  <div
+    class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10"
+  >
+    <!-- Category Pills -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        (click)="selectCategory('all')"
+        class="px-4 py-2 text-[11px] uppercase tracking-editorial border transition-colors"
+        [class.bg-ink]="activeCategory() === 'all'"
+        [class.text-canvas]="activeCategory() === 'all'"
+        [class.border-ink]="activeCategory() === 'all'"
+        [class.border-border]="activeCategory() !== 'all'"
+        [class.text-muted]="activeCategory() !== 'all'"
+        [class.hover:text-ink]="activeCategory() !== 'all'"
+      >
+        All Objects
+      </button>
+      @for (cat of categories(); track cat.id) {
+        <button
+          type="button"
+          (click)="selectCategory(cat.slug)"
+          class="px-4 py-2 text-[11px] uppercase tracking-editorial border transition-colors"
+          [class.bg-ink]="activeCategory() === cat.slug"
+          [class.text-canvas]="activeCategory() === cat.slug"
+          [class.border-ink]="activeCategory() === cat.slug"
+          [class.border-border]="activeCategory() !== cat.slug"
+          [class.text-muted]="activeCategory() !== cat.slug"
+          [class.hover:text-ink]="activeCategory() !== cat.slug"
+        >
+          {{ cat.name }}
+        </button>
+      }
+    </div>
+
+    <!-- Search + Sort -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <form (ngSubmit)="fetchProducts()" class="relative">
+        <input
+          type="text"
+          name="q"
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Filter by keyword..."
+          class="input-editorial py-2 pr-8 w-full sm:w-56 text-xs"
+        />
+        @if (searchQuery) {
+          <button
+            type="button"
+            (click)="clearSearch()"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-xs"
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+        }
+      </form>
+
+      <select
+        [(ngModel)]="sortBy"
+        (ngModelChange)="fetchProducts()"
+        class="input-editorial py-2 text-xs w-full sm:w-48 bg-canvas cursor-pointer"
+      >
+        <option value="FEATURED">Sort: Featured</option>
+        <option value="PRICE_ASC">Price: Low to High</option>
+        <option value="PRICE_DESC">Price: High to Low</option>
+        <option value="RATING">Top Rated</option>
+        <option value="NEWEST">Newest Arrivals</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Results Grid -->
+  @if (loading()) {
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12"
+    >
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+        <div class="animate-pulse">
+          <div class="aspect-square bg-surface mb-4"></div>
+          <div class="h-4 bg-surface w-2/3 mb-2"></div>
+          <div class="h-3 bg-surface w-1/2"></div>
+        </div>
+      }
+    </div>
+  } @else if (products().length === 0) {
+    <div class="text-center py-24 border border-border bg-surface/40">
+      <h2 class="font-serif text-3xl text-ink mb-2">
+        No objects matched your search
+      </h2>
+      <p class="text-sm text-muted mb-6">
+        Try removing a keyword or switching categories.
+      </p>
+      <button type="button" (click)="resetFilters()" class="btn-secondary">
+        Reset Filters
+      </button>
+    </div>
+  } @else {
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12"
+    >
+      @for (product of products(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  }
+</div>
